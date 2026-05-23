@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精神家园 | 个人博客空间</title>
+    
+    <!-- 引入 Tailwind CSS 进行极简排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入高级复合字体库：
+         - Inter: 极简现代无衬线体（最顶级的UI控制字体）
+         - Noto Serif SC: 思源宋体（温润古典，最具书卷气的中文衬线体）
+         - Playfair Display: 经典高奢英文衬线体
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <!-- 引入 Lucide 图标库用于极简图标展示 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- 配置 Tailwind 扩展样式与高级字体族映射 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FAF9F5',       // 温暖柔和的暖白底色
+                            accent: '#5A7B96',   // 宁静蓝
+                            accentLight: '#8FAABF', // 辅助明朗宁静蓝
+                            accentDark: '#3E5C73',  // 沉稳暗海蓝
+                            card: '#FFFFFF',     // 纯白卡片
+                            text: '#2C3E50',     // 柔和暗灰蓝
+                            muted: '#7F8C8D',    // 辅助哑光灰
+                            bubble: '#F3F2EC'    // 随想板块气泡凹陷底色
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'Playfair Display', 'Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* 隐藏滚动条 but 保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* 极简自定义过渡动效：微悬浮 */
+        .hover-lift {
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s;
+        }
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(90, 123, 150, 0.05);
+            border-color: rgba(90, 123, 150, 0.15);
+        }
+
+        /* 灵动流体背景动画 */
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(30px, -45px) scale(1.1) rotate(180deg); }
+            100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+        }
+        .animate-drift-slow {
+            animation: drift 25s infinite ease-in-out alternate;
+        }
+        .animate-drift-fast {
+            animation: drift 18s infinite ease-in-out alternate-reverse;
+        }
+
+        /* 呼吸光晕效果 */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.05); }
+        }
+        .glow-active {
+            animation: pulseGlow 5s infinite ease-in-out;
+        }
+
+        /* 页面载入动态渐入 */
+        .fade-in-up {
+            animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 导航链接下方雅致的下划线线过渡 */
+        .nav-link-underline {
+            position: relative;
+        }
+        .nav-link-underline::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            width: 0;
+            height: 1.5px;
+            background-color: #5A7B96;
+            transition: width 0.3s ease, left 0.3s ease;
+        }
+        .nav-link-underline.active::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* 全文首字下沉排版细节 */
+        .drop-cap::first-letter {
+            font-size: 3.5em;
+            float: left;
+            margin-top: 0.1em;
+            margin-right: 0.12em;
+            line-height: 0.85;
+            color: #5A7B96;
+            font-weight: 700;
+        }
+
+        /* 密码输入框抖动动画 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-brand-text font-serif selection:bg-brand-accent/20 selection:text-brand-accent min-h-screen relative antialiased overflow-x-hidden">
+
+    <!-- 顶层通知消息组件 -->
+    <div id="toast" class="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 bg-brand-accent text-white px-6 py-3 rounded shadow-lg font-sans text-xs tracking-widest transform opacity-0 scale-95 transition-all duration-300 pointer-events-none">
+        提示信息
+    </div>
+
+    <!-- 极简高斯模糊导航栏 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-brand-bg/80 border-b border-brand-accent/5 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between font-sans">
+            <!-- 个人Logo/名称 -->
+            <a href="#home" class="text-sm font-semibold tracking-[0.25em] text-brand-text flex items-center gap-2.5 group">
+                <span class="w-2 h-2 rounded-full bg-brand-accent group-hover:bg-brand-accentLight transition-all duration-500 transform group-hover:scale-125"></span>
+                <span class="group-hover:text-brand-accent transition-colors duration-300" id="nav-brand-name">SPIRITUAL HOME</span>
+            </a>
+            
+            <!-- 右侧导航锚点与个人中心入口 -->
+            <nav class="flex items-center gap-8 text-xs font-medium tracking-widest">
+                <a href="#photos" class="nav-link nav-link-underline text-brand-muted hover:text-brand-accent transition-colors duration-200">照片</a>
+                <a href="#articles" class="nav-link nav-link-underline text-brand-muted hover:text-brand-accent transition-colors duration-200">文章</a>
+                <a href="#learning" class="nav-link nav-link-underline text-brand-muted hover:text-brand-accent transition-colors duration-200">学习</a>
+                <a href="#thoughts" class="nav-link nav-link-underline text-brand-muted hover:text-brand-accent transition-colors duration-200">随想</a>
+                
+                <div class="h-4 w-[1px] bg-brand-accent/10"></div>
+
+                <!-- 个人中心快捷入口 (圆形头像) -->
+                <button onclick="openProfileDrawer()" class="relative group w-8 h-8 rounded-full border border-brand-accent/15 focus:outline-none transition-transform active:scale-95" title="个人中心">
+                    <img id="nav-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Avatar" class="w-full h-full rounded-full object-cover">
+                    <span class="absolute -inset-1 rounded-full border border-brand-accentLight opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-300 pointer-events-none"></span>
+                </button>
+
+                <!-- 隐藏的后台管理系统触发器 -->
+                <button onclick="openAdminModal()" class="p-1.5 text-brand-muted hover:text-brand-accent rounded-full hover:bg-brand-accent/5 transition-all" title="管理控制台">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 视口首屏欢迎语 -->
+    <section id="home" class="max-w-4xl mx-auto px-6 py-32 text-center select-none relative overflow-hidden">
+        <div class="absolute top-1/4 -left-20 w-72 h-72 bg-brand-accent/5 rounded-full blur-3xl animate-drift-slow pointer-events-none"></div>
+        <div class="absolute bottom-1/4 -right-20 w-80 h-80 bg-brand-accentLight/5 rounded-full blur-3xl animate-drift-fast pointer-events-none"></div>
+        
+        <div class="relative z-10 transition-all duration-500 hover:scale-[1.01] fade-in-up">
+            <div class="inline-block relative mb-8 cursor-pointer group" onclick="openProfileDrawer()">
+                <div class="w-24 h-24 rounded-full p-1.5 border border-brand-accent/10 group-hover:border-brand-accent transition-all duration-500 bg-brand-bg/50 backdrop-blur-sm relative">
+                    <img id="hero-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" alt="Avatar" class="w-full h-full rounded-full object-cover filter brightness-95 group-hover:brightness-100 transition-all duration-500">
+                </div>
+                <span class="absolute bottom-0 right-1/2 translate-x-12 w-3.5 h-3.5 rounded-full bg-brand-accentLight border-2 border-brand-bg glow-active"></span>
+            </div>
+
+            <h1 id="hero-nickname" class="font-sans text-xs tracking-[0.3em] font-semibold text-brand-accent uppercase mb-4">SEEKER</h1>
+            <h2 id="hero-motto" class="font-serif text-3xl md:text-4xl font-light tracking-wide text-brand-text mb-8 leading-relaxed">纯粹表达生活与思考</h2>
+            <p id="hero-signature" class="text-brand-muted italic max-w-xl mx-auto text-sm md:text-base leading-loose font-serif">
+                “在这片绝对克制而宁静的净土上，记录时光的涟漪，存放无处落脚的追寻与沉思。”
+            </p>
+        </div>
+    </section>
+
+    <!-- 主体分区容器 -->
+    <main class="max-w-6xl mx-auto px-6 pb-32 space-y-32">
+
+        <!-- 板块一：照片 (Photos) -->
+        <section id="photos" class="scroll-mt-24">
+            <div class="flex items-center justify-between mb-10 border-b border-brand-accent/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="font-sans text-xs tracking-[0.2em] text-brand-muted">01 / PHOTO</span>
+                    <h2 class="font-sans text-lg font-medium tracking-widest text-brand-text">瞬间剪影</h2>
+                </div>
+                <span class="text-xs text-brand-muted font-sans tracking-wider">原始宽高比 · 极其温润的静态记录</span>
+            </div>
+            
+            <div id="photos-grid" class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-[2px]">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </section>
+
+        <!-- 板块二：文章 (Articles) -->
+        <section id="articles" class="scroll-mt-24">
+            <div class="flex items-center justify-between mb-12 border-b border-brand-accent/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="font-sans text-xs tracking-[0.2em] text-brand-muted">02 / ARTICLE</span>
+                    <h2 class="font-sans text-lg font-medium tracking-widest text-brand-text">深度思考</h2>
+                </div>
+                <span class="text-xs text-brand-muted font-sans tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-accent animate-pulse"></i> DeepSeek 智能摘要
+                </span>
+            </div>
+            
+            <div id="articles-list" class="space-y-16 max-w-3xl mx-auto">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </section>
+
+        <!-- 板块三：学习记录 (Learning Notes) -->
+        <section id="learning" class="scroll-mt-24">
+            <div class="flex items-center justify-between mb-12 border-b border-brand-accent/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="font-sans text-xs tracking-[0.2em] text-brand-muted">03 / LEARNING</span>
+                    <h2 class="font-sans text-lg font-medium tracking-widest text-brand-text">知行合一</h2>
+                </div>
+                <span class="text-xs text-brand-muted font-sans tracking-wider">双栏双向联动 · 知识图谱</span>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-10 gap-10 items-start">
+                
+                <!-- 左栏：单列卡片列表 (60%) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div id="filter-bar" class="hidden flex items-center justify-between bg-brand-accent/5 px-4 py-3 rounded text-xs font-sans text-brand-accent mb-4 transition-all duration-300 border border-brand-accent/10">
+                        <span id="filter-text" class="tracking-wider">正在筛选标签: React</span>
+                        <button onclick="clearTagFilter()" class="underline hover:text-brand-text flex items-center gap-1">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>清除筛选
+                        </button>
+                    </div>
+                    
+                    <div id="learnings-list" class="space-y-6">
+                        <!-- 由 JS 渲染 -->
+                    </div>
+                </div>
+                
+                <!-- 右栏：知识关系图/标签云 (40%) -->
+                <div class="lg:col-span-4 lg:sticky lg:top-28 bg-brand-card border border-brand-accent/5 rounded-sm p-6 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-sans text-xs font-semibold tracking-widest flex items-center gap-2 text-brand-text uppercase">
+                            <i data-lucide="network" class="w-4 h-4 text-brand-accent"></i> 知识联络网
+                        </h3>
+                        <span class="text-[10px] text-brand-muted font-sans bg-brand-bg px-2 py-0.5 rounded tracking-wide">可拖拽 · 点击</span>
+                    </div>
+                    
+                    <div class="relative w-full aspect-square border border-brand-bg bg-[#FCFBF8] rounded-sm overflow-hidden group">
+                        <canvas id="graph-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                        
+                        <div class="absolute bottom-3 left-3 pointer-events-none text-[10px] font-sans text-brand-muted/70 leading-relaxed bg-brand-bg/85 backdrop-blur-sm p-2.5 rounded border border-brand-accent/5 tracking-wider">
+                            点击节点筛选笔记<br>
+                            连线深浅表示关联强度
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- 板块四：生活随想 (Thoughts) -->
+        <section id="thoughts" class="scroll-mt-24">
+            <div class="flex items-center justify-between mb-12 border-b border-brand-accent/10 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="font-sans text-xs tracking-[0.2em] text-brand-muted">04 / THOUGHTS</span>
+                    <h2 class="font-sans text-lg font-medium tracking-widest text-brand-text">生活碎碎念</h2>
+                </div>
+                <span class="text-xs text-brand-muted font-sans tracking-wider">轻量气泡 · 瞬时思绪</span>
+            </div>
+            
+            <div id="thoughts-list" class="space-y-8 max-w-2xl mx-auto">
+                <!-- 由 JS 渲染 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部极简信息栏 -->
+    <footer class="border-t border-brand-accent/5 bg-brand-bg py-16 text-center text-xs font-sans text-brand-muted tracking-widest">
+        <div class="max-w-6xl mx-auto px-6 space-y-4">
+            <p>© 2026 Spirit Space. 心灵归处，野蛮生长。</p>
+            <p class="flex items-center justify-center gap-3">
+                <span>基于极简美学设计</span>
+                <span class="w-1 h-1 rounded-full bg-brand-muted"></span>
+                <button onclick="openAdminModal()" class="hover:underline text-brand-accent font-medium">点击登入管理台</button>
+            </p>
+        </div>
+    </footer>
+
+    <!-- 全屏沉浸式阅读器面板 (Reader Slider Panel) -->
+    <div id="reader-panel" class="fixed inset-0 z-50 overflow-hidden opacity-0 pointer-events-none transition-opacity duration-300">
+        <!-- 黑色背景遮罩 -->
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeReader()"></div>
+        
+        <!-- 阅读器主容器 (右侧滑出) -->
+        <div class="absolute inset-y-0 right-0 w-full max-w-3xl bg-[#FAF9F5] shadow-2xl flex flex-col transform translate-x-full transition-transform duration-500 ease-out border-l border-brand-accent/10" id="reader-container">
+            <!-- 阅读进度条 -->
+            <div id="reader-progress" class="absolute top-0 left-0 h-[2px] bg-brand-accent transition-all duration-100" style="width: 0%"></div>
+            
+            <!-- 阅读器顶栏 -->
+            <div class="h-16 px-8 border-b border-brand-accent/5 flex items-center justify-between font-sans text-xs bg-[#FAF9F5]/90 backdrop-blur-sm sticky top-0 z-10">
+                <div class="flex items-center gap-4">
+                    <button onclick="closeReader()" class="flex items-center gap-1.5 text-brand-muted hover:text-brand-text transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回空间
+                    </button>
+                    <span class="text-brand-accent/20">|</span>
+                    <span id="reader-type" class="text-brand-accent font-medium tracking-widest uppercase">DEEP READ</span>
+                </div>
+                
+                <!-- 文本控制及关闭 -->
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2 text-brand-muted">
+                        <span class="text-[10px]">字号:</span>
+                        <button onclick="changeFontSize('small')" class="px-2 py-0.5 rounded border border-brand-accent/10 hover:bg-brand-accent/5">小</button>
+                        <button onclick="changeFontSize('medium')" class="px-2 py-0.5 rounded border border-brand-accent/10 bg-brand-accent/10 text-brand-accent font-medium">中</button>
+                        <button onclick="changeFontSize('large')" class="px-2 py-0.5 rounded border border-brand-accent/10 hover:bg-brand-accent/5">大</button>
+                    </div>
+                    <button onclick="closeReader()" class="text-brand-muted hover:text-brand-text transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 阅读正文区 -->
+            <div class="flex-1 overflow-y-auto p-8 md:p-16 space-y-8 no-scrollbar scroll-smooth" id="reader-scroll-box" onscroll="updateReadingProgress()">
+                <!-- 文章页眉 -->
+                <div class="space-y-4 pb-8 border-b border-brand-accent/10">
+                    <div class="flex items-center gap-2.5 text-xs text-brand-muted font-sans">
+                        <span id="reader-date">2026-05-18</span>
+                        <span class="w-1 h-1 rounded-full bg-brand-accent/30"></span>
+                        <span id="reader-tags" class="text-brand-accent"># 极简思索</span>
+                    </div>
+                    <h2 id="reader-title" class="font-serif text-2xl md:text-3xl font-bold text-brand-text leading-snug">载入中...</h2>
+                </div>
+                
+                <!-- 阅读主体 -->
+                <div id="reader-body" class="font-serif text-sm md:text-base leading-loose text-brand-text/95 space-y-6 md:space-y-8 transition-all duration-300">
+                    <!-- 正文渲染位置 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 极简全屏灯箱组件 (Lightbox) -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 md:p-8 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="flex justify-between items-center text-white/70 font-sans text-xs tracking-widest z-10">
+            <span id="lightbox-counter">1 / 12</span>
+            <button onclick="closeLightbox()" class="p-2 hover:text-white transition-colors duration-200">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden my-4">
+            <button onclick="prevLightboxImage()" class="absolute left-2 md:left-4 z-10 p-3 rounded-full bg-black/30 hover:bg-black/60 text-white/80 hover:text-white transition-all">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="原图预览" class="max-w-full max-h-[80vh] object-contain transition-transform duration-300 select-none">
+            <button onclick="nextLightboxImage()" class="absolute right-2 md:right-4 z-10 p-3 rounded-full bg-black/30 hover:bg-black/60 text-white/80 hover:text-white transition-all">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <div class="text-center text-white/50 text-[10px] font-sans tracking-widest z-10 pb-2">
+            可以使用键盘 ← 和 → 键进行导航切换
+        </div>
+    </div>
+
+    <!-- 极简个人中心侧滑面板 (Profile Drawer) -->
+    <div id="profile-drawer" class="fixed inset-0 z-50 flex justify-end opacity-0 pointer-events-none transition-all duration-300">
+        <div class="absolute inset-0 bg-black/20 backdrop-blur-xs transition-opacity" onclick="closeProfileDrawer()"></div>
+        
+        <div class="relative w-full max-w-md bg-brand-bg h-full shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out border-l border-l-brand-accent/5" id="profile-drawer-content">
+            <div class="flex items-center justify-between px-6 py-5 border-b border-brand-accent/10">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="user" class="w-4 h-4 text-brand-accent"></i>
+                    <h3 class="font-sans text-xs font-semibold tracking-[0.2em] text-brand-text uppercase">个人中心</h3>
+                </div>
+                <button onclick="closeProfileDrawer()" class="text-brand-muted hover:text-brand-text p-1.5 hover:bg-brand-accent/5 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar font-sans text-xs">
+                <!-- 头像配置 -->
+                <div class="space-y-3">
+                    <label class="block font-semibold text-brand-text uppercase tracking-widest">个人头像配置</label>
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-full border border-brand-accent/10 overflow-hidden relative shrink-0">
+                            <img id="profile-preview-avatar" src="" alt="Avatar Preview" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <input id="profile-avatar-url" type="text" placeholder="输入头像图片 URL..." class="w-full px-3 py-2 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs bg-white" oninput="previewAvatar(this.value)">
+                            <p class="text-[10px] text-brand-muted leading-relaxed">支持网络图片地址，或一键选择下方预设</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 pt-1">
+                        <button onclick="selectPresetAvatar('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200')" class="aspect-square border border-brand-accent/10 rounded overflow-hidden hover:border-brand-accent transition-all">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                        </button>
+                        <button onclick="selectPresetAvatar('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200')" class="aspect-square border border-brand-accent/10 rounded overflow-hidden hover:border-brand-accent transition-all">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                        </button>
+                        <button onclick="selectPresetAvatar('https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=200')" class="aspect-square border border-brand-accent/10 rounded overflow-hidden hover:border-brand-accent transition-all">
+                            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                        </button>
+                        <button onclick="selectPresetAvatar('https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200')" class="aspect-square border border-brand-accent/10 rounded overflow-hidden hover:border-brand-accent transition-all">
+                            <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 昵称配置 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold text-brand-text uppercase tracking-widest">个性昵称</label>
+                    <input id="profile-nickname" type="text" placeholder="输入您的博客昵称" class="w-full px-3 py-2 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs bg-white tracking-wider">
+                </div>
+
+                <!-- 动态口号配置 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold text-brand-text uppercase tracking-widest">主标题 / 座右铭</label>
+                    <input id="profile-motto" type="text" placeholder="例如：纯粹表达生活与思考" class="w-full px-3 py-2 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs bg-white tracking-wider">
+                </div>
+
+                <!-- 个性签名配置 -->
+                <div class="space-y-2">
+                    <label class="block font-semibold text-brand-text uppercase tracking-widest">个性签名</label>
+                    <textarea id="profile-signature" rows="4" placeholder="写一句专属于您的精神独白..." class="w-full px-3 py-2 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs bg-white leading-relaxed font-serif italic"></textarea>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-brand-accent/10 bg-brand-bg flex items-center justify-end gap-3">
+                <button onclick="closeProfileDrawer()" class="text-brand-muted hover:text-brand-text text-xs px-4 py-2 font-sans tracking-widest transition-colors">取消</button>
+                <button onclick="saveUserProfile()" class="bg-brand-accent hover:bg-brand-accentDark text-white text-xs px-5 py-2.5 rounded-sm font-sans font-medium tracking-widest shadow transition-all active:scale-[0.98]">
+                    保存更新
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 高奢毛玻璃后台管理对话框 (Admin Modal) -->
+    <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-[#FAF9F5] border border-brand-accent/10 rounded-md shadow-2xl w-full max-w-4xl h-[85vh] overflow-hidden flex flex-col font-sans transition-all duration-300 transform scale-95" id="admin-modal-content">
+            
+            <!-- 顶头栏 -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-brand-accent/10">
+                <div class="flex items-center gap-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-brand-accent animate-pulse"></div>
+                    <h3 class="text-xs font-semibold text-brand-text tracking-widest uppercase">静谧空间 · 创作后台</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="text-brand-muted hover:text-brand-text p-1.5 hover:bg-brand-accent/5 rounded-full transition-all">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <!-- 1. 精美艺术锁屏锁（安全验证） -->
+            <div id="admin-auth" class="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-6 bg-gradient-to-b from-transparent to-brand-accent/5">
+                <div class="w-14 h-14 rounded-full border border-brand-accent/20 flex items-center justify-center text-brand-accent bg-white shadow-sm">
+                    <i data-lucide="shield-check" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div class="space-y-1.5">
+                    <h4 class="text-xs font-bold tracking-[0.2em] text-brand-text uppercase">双因子认证</h4>
+                    <p class="text-[11px] text-brand-muted max-w-xs leading-relaxed font-serif">请输入专属于您的博客秘钥。体验阶段，您可以直接点击安全登录。</p>
+                </div>
+                <div class="w-full max-w-xs space-y-3" id="auth-input-container">
+                    <input id="auth-password" type="password" placeholder="••••••••" class="w-full text-center tracking-[0.4em] px-4 py-3 border border-brand-accent/15 rounded-sm focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/5 text-xs bg-white">
+                    <button onclick="verifyKey()" class="w-full bg-brand-accent hover:bg-brand-accentDark text-white text-xs py-3 rounded-sm tracking-[0.2em] font-semibold shadow transition-all active:scale-[0.98]">
+                        验证登入
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 2. 完全态双栏编辑面板 -->
+            <div id="admin-panel" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Tab选择栏 -->
+                <div class="flex border-b border-brand-accent/10 bg-brand-bg/60">
+                    <button onclick="switchAdminTab('photo')" class="admin-tab active flex-1 py-3 text-center text-xs font-semibold tracking-widest text-brand-accent border-b border-brand-accent">上传图片</button>
+                    <button onclick="switchAdminTab('article')" class="admin-tab flex-1 py-3 text-center text-xs font-semibold tracking-widest text-brand-muted hover:text-brand-accent border-b border-transparent">长文著述</button>
+                    <button onclick="switchAdminTab('learning')" class="admin-tab flex-1 py-3 text-center text-xs font-semibold tracking-widest text-brand-muted hover:text-brand-accent border-b border-transparent">知识记录</button>
+                    <button onclick="switchAdminTab('thought')" class="admin-tab flex-1 py-3 text-center text-xs font-semibold tracking-widest text-brand-muted hover:text-brand-accent border-b border-transparent">日常碎片</button>
+                </div>
+                
+                <!-- 核心双栏容器 -->
+                <div class="flex-1 flex overflow-hidden">
+                    
+                    <!-- 左栏：填写表单 (55%) -->
+                    <div class="w-full md:w-[55%] overflow-y-auto p-6 border-r border-brand-accent/5 space-y-4 no-scrollbar">
+                        
+                        <!-- Tab 1: 传照片 -->
+                        <div id="tab-photo" class="admin-tab-content space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">照片源网络地址 (URL)</label>
+                                <input id="admin-photo-url" type="text" placeholder="输入优质 Unsplash 原图链接" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs">
+                            </div>
+                            <div class="space-y-1.5">
+                                <span class="text-[10px] text-brand-muted font-bold tracking-wider block">快速使用精美色系预设</span>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="selectUnsplashPreset('https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80')" class="text-[10px] bg-white border border-brand-accent/10 py-2 px-2.5 rounded hover:border-brand-accent tracking-wider font-serif">林间日光</button>
+                                    <button onclick="selectUnsplashPreset('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80')" class="text-[10px] bg-white border border-brand-accent/10 py-2 px-2.5 rounded hover:border-brand-accent tracking-wider font-serif">静谧代码</button>
+                                    <button onclick="selectUnsplashPreset('https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&q=80')" class="text-[10px] bg-white border border-brand-accent/10 py-2 px-2.5 rounded hover:border-brand-accent tracking-wider font-serif">包豪斯设计</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab 2: 写文章 -->
+                        <div id="tab-article" class="admin-tab-content hidden space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">文章题目</label>
+                                <input id="admin-art-title" type="text" placeholder="起一个富有深度的题目..." class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">必配封面图 (URL)</label>
+                                <input id="admin-art-cover" type="text" placeholder="输入封面图 URL地址" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">深度思索正文 (支持分段 Markdown)</label>
+                                <textarea id="admin-art-content" rows="8" placeholder="在这倾注您的深度思索..." class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs leading-relaxed font-serif" oninput="updateLivePreview()"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab 3: 学习笔记 -->
+                        <div id="tab-learning" class="admin-tab-content hidden space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">笔记命名</label>
+                                    <input id="admin-learn-title" type="text" placeholder="学习主题" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">分类标签</label>
+                                    <input id="admin-learn-tag" type="text" placeholder="例如 Rust / React / CSS" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">卡片简述</label>
+                                <input id="admin-learn-desc" type="text" placeholder="一句话提炼重点摘要" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">深度心得正文</label>
+                                <textarea id="admin-learn-content" rows="6" placeholder="输入学习中具体的代码，技巧，设计决策..." class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs leading-relaxed font-serif" oninput="updateLivePreview()"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab 4: 随想 -->
+                        <div id="tab-thought" class="admin-tab-content hidden space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">片刻随想碎片</label>
+                                <textarea id="admin-thought-content" rows="6" placeholder="此时此刻有何灵感，或者记录今日发生的温度..." class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs leading-relaxed font-serif" oninput="updateLivePreview()"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-brand-text uppercase tracking-widest mb-1.5">插入多配图地址 (以英文逗号 , 隔开)</label>
+                                <input id="admin-thought-images" type="text" placeholder="地址1, 地址2" class="w-full px-3 py-2.5 border border-brand-accent/10 rounded-sm focus:outline-none focus:border-brand-accent text-xs" oninput="updateLivePreview()">
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- 右栏：实时高保真预览区 (45%) -->
+                    <div class="hidden md:block md:w-[45%] overflow-y-auto p-6 bg-brand-bg/40 no-scrollbar space-y-4 select-none">
+                        <div class="flex items-center gap-1.5 text-brand-muted text-[10px] font-bold uppercase tracking-widest border-b border-brand-accent/5 pb-2">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> 实时高保真排版预览
+                        </div>
+                        <!-- 空态 -->
+                        <div id="preview-empty" class="h-64 flex flex-col items-center justify-center text-center text-brand-muted/60 text-xs">
+                            <i data-lucide="text" class="w-8 h-8 stroke-[1] mb-2"></i>
+                            <span class="font-serif italic">左栏书写，美学在此实时排版</span>
+                        </div>
+                        <!-- 有内容时的预览容器 -->
+                        <div id="preview-container" class="hidden space-y-4">
+                            <h4 id="preview-title" class="font-sans text-sm font-bold text-brand-text"></h4>
+                            <div id="preview-cover" class="w-full h-32 rounded-sm overflow-hidden bg-brand-accent/5 hidden">
+                                <img src="" class="w-full h-full object-cover">
+                            </div>
+                            <div id="preview-body" class="font-serif text-xs leading-loose text-brand-text/80 space-y-3 whitespace-pre-wrap italic"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- 控制底部 -->
+                <div class="px-6 py-4 border-t border-brand-accent/10 bg-brand-bg flex items-center justify-between">
+                    <!-- DeepSeek 处理可视化动画 -->
+                    <div id="deepseek-spinner" class="invisible flex items-center gap-3 text-xs text-brand-accent">
+                        <svg class="animate-spin h-4 w-4 text-brand-accent" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <div class="flex flex-col">
+                            <span id="deepseek-status" class="font-bold tracking-widest font-sans uppercase text-[10px]">DeepSeek V3 接入中...</span>
+                            <span id="deepseek-subtext" class="text-[9px] text-brand-muted">提取文章语义核心中</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="submitAdminForm()" class="bg-brand-accent hover:bg-brand-accentDark text-white text-xs px-6 py-2.5 rounded-sm font-semibold tracking-widest shadow transition-all duration-300">
+                        正式落笔发布
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        /* -------------------------------------------
+         * 全方位无瑕疵、高可读 Mock 真实文章数据库
+         * ------------------------------------------- */
+        
+        // 1. 默认用户配置
+        const DEFAULT_USER = {
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
+            nickname: "Spiritual Seeker",
+            motto: "纯粹表达生活与思考",
+            signature: "“在这片绝对克制而宁静的净土上，记录时光的涟漪，存放无处落脚的追寻与沉思。”"
+        };
+
+        let currentUser = { ...DEFAULT_USER };
+
+        // 2. 照片数据 (保证原始高宽比，绝对不剪切)
+        const photoData = [
+            { id: "p1", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80", width: 800, height: 533 },
+            { id: "p2", url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&q=80", width: 600, height: 900 },
+            { id: "p3", url: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&q=80", width: 700, height: 466 },
+            { id: "p4", url: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&q=80", width: 800, height: 1200 },
+            { id: "p5", url: "https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&q=80", width: 750, height: 500 },
+            { id: "p6", url: "https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&q=80", width: 600, height: 800 },
+            { id: "p7", url: "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80", width: 800, height: 533 },
+            { id: "p8", url: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&q=80", width: 640, height: 960 }
+        ];
+
+        // 3. 深度思考长篇著述数据库
+        const articleData = [
+            {
+                id: "a1",
+                title: "时间秩序的解构与重组：从现代主义物理到日常静修",
+                coverUrl: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80",
+                summary: "本文从现代主义物理对时间的定义切入，深刻探讨了在数字媒介碎片化侵袭下，日常个体感知的时间通胀与分裂。通过对东方传统正念以及极简修心论的对照重绘，给出了一套在失控流速中重新夺回自我时间锚定的实践路径，探求精神的恒温与寂静。",
+                createdAt: "2026-05-18",
+                tags: "日常静修",
+                content: `### 一、刚性时代的幻象
+在现代主义的宏大叙事中，时间一度是刚性的、均匀的尺度。机械钟表的发明，将人类的生物节律彻底规训在均一的时间流速中。我们开始追求极致的效率，将每一分钟分割、量化，并期许获得同等的产出。
+然而，随着量子视角的渗透 and 日常信息流的倍增，我们正在经历一场前所未有的“时间深度的丧失”。屏幕里的推荐算法将我们切成几毫秒的注意力切片，个体感知的时间被无限通胀。看似丰富的日常，在回忆的维度上竟退化成一片真空。
+
+### 二、时间通胀与认知茧房
+时间通胀本质上是对生活维度的剥夺。当我们习惯于在多个并行任务中横跳——一边敲代码一边掠过社交网络的浮华碎沫时，我们以为自己拓宽了生命的广度。
+但神经学表明，注意力的频繁切换带来的是极高能耗的认知摩擦。思维的颗粒度变粗，我们不再能够建立深刻的、穿透式的沉思。我们在数字海洋里冲浪，却在精神的深度上彻底干涸。
+
+### 三、夺回锚定：日常静修的几何学
+夺回时间的控制权，并不意味着逃避生活或归隐山林。它是一种内在秩序的重构。
+- **视觉断舍离**：每天留出一小时，将视线从自发光的屏幕中移开，直面无源光线的漫反射。
+- **单一心流**：一次只做一件事。哪怕只是注视水滴落在水杯中，亦或专注在单行代码的缩进上。
+当我们的意念不再为未来的焦虑或过去的悔恨所拉扯，当下的瞬间便开始展现其本来的厚度。在这样的厚度中，精神获得了恒温的寂静。`
+            },
+            {
+                id: "a2",
+                title: "论精神避难所的极简形态：文字、图形与原野的交叠",
+                coverUrl: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80",
+                summary: "我们为什么渴望一片没有干扰的信息荒原？本文深入论述了视觉冗余对人脑前额叶的过度耗竭。基于克制美学、包豪斯秩序与静谧原野的几何呼应，描摹出一个理想的、低能耗的自我安居图景，主张用留白打破认知的茧房。",
+                createdAt: "2026-04-12",
+                tags: "克制美学",
+                content: `### 一、冗余的代价
+当代生活正在不断诱导关注。高饱和度广告、绚烂的UI动效、以及层出不穷的提示红点，对人脑前额叶造成了过度、长期的耗竭。视觉冗余让灵魂难以沉淀。
+美学上的极简，绝对不是逃避物质，它是对自我精神能量的主动捍卫。正如包豪斯的设计理念：真正的奢华不是增加装饰，而是让功能本身显现出极致的美。
+
+### 二、文字与图形的交叠
+文字比图像拥有更温和的物理温度。图像强迫你直观接受，而精致的文字却如清晨温茶，它在视网膜上停留，却在脑海中唤醒广阔的留白。
+当我们用最洗练的无衬线体（如Inter）配合温润沉静的思源宋体，我们实际上是在建立一种视觉上的“负空间”（Negative Space）。这种留白在呼吸，它不抢夺你的注意力，而是为你的思维搭建了一个没有杂音的剧场。
+
+### 三、作为精神隐喻的原野
+原野上的风是均匀、克制的。那里的几何关系只有地平线、杉树的直立和阳光漫反射。
+将这套几何逻辑重绘到数字博客设计中，我们得到了温暖柔和的暖白底色（#FAF9F5）与低饱和的宁静蓝点缀。它不刺眼，不炫耀。当用户在此停留时，没有信息的压迫，唯有流动的微光气泡。这是我们在赛博废墟中，为自己建立的数字隐修所。`
+            },
+            {
+                id: "a3",
+                title: "刻意留白：代码美学中的负空间艺术",
+                coverUrl: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80",
+                summary: "编写优雅的代码，如同构建包豪斯式建筑。本文探讨代码中缩进、空行和注释的负空间关系。优秀的开发者不仅擅长填充逻辑，更懂得在适当的角落保持克制的沉默，使代码更具诗意与持久的生命力。",
+                createdAt: "2026-03-05",
+                tags: "代码美学",
+                content: `### 一、什么是代码中的负空间？
+在视觉艺术中，负空间是指实体元素周围的空白区域，正是由于这些空白的存在，主体的结构才得以被定义 and 突显。
+同样，在代码排版中，那些看似无用、不参与计算的缩进、换行和留白，恰恰构成了代码的可读性核心。缺乏气口的函数声明就像拥挤的菜市场，迫使读者的脑细胞在无休止的边沿辨认中消耗大半元气。
+
+### 二、作为艺术实践的缩进
+缩进不是语法糖的附庸，它构成了程序的三维透视。
+每一对优雅的换行都是一次战术上的暂停，给看代码的人一吸一呼的时间：
+\`\`\`javascript
+// 冗余焦灼的样式
+if(x){y();z();for(let i=0;i<10;i++){doSomething(i)}}
+
+// 充满负空间的洗练美学样式
+if (x) {
+    y();
+    z();
+    
+    // 逻辑分水岭
+    for (let i = 0; i < 10; i++) {
+        doSomething(i);
+    }
+}
+\`\`\`
+这种排版让逻辑边界一目了然，犹如江南园林中的白墙青瓦，层次分明，让思维拥有起伏的韵律。
+
+### 三、注释的留白哲学
+最坏的代码是不写注释；第二坏的代码是写满了废话。
+真正高水准的注释，是不去解释“这段代码在做什么”，因为代码本身就是答案。它应该去解释“为什么这么做，以及这里留下了怎样的设计考量”。这是一种克制的沉默，就像在深奥的卷轴边缘，落下淡淡的朱印。`
+            }
+        ];
+
+        // 4. 学习记录数据 (修复了此处 l3 中的模版字符串转义 Bug)
+        const learningData = [
+            {
+                id: "l1",
+                title: "Rust 异步运行时中生命周期参数的精细控制",
+                description: "彻底理清 Future 状态机在多线程调度场景下的生命周期约束规则与生命期延长法。",
+                tags: ["Rust", "异步编程"],
+                createdAt: "2026-05-20",
+                content: `在 Rust 异步多线程运行时中，由于 \`Future\` 很有可能会在不同的 OS 线程中发生跨核调度，其内部持有的借用引用常常会遇到极其严苛的生命周期编译器约束。
+                
+#### 一、跨线程 Future 的核心瓶颈
+当我们在异步函数中直接传递一个借用时，通常会遭遇 \`future cannot be sent between threads safely\` 错误：
+\`\`\`rust
+async fn process_data(data: &Data) {
+    // 异步执行体
+}
+\`\`\`
+原因在于，编译器无法预知该异步 Future 何时会被 \`poll\`，其生命周期可能跨越当前线程调用栈，这使得传统的静态引用的作用域遭到质疑。
+
+#### 二、解决方法：拥有权（Ownership）转移与 Arc
+解决该编译阻碍的黄金法则，并不是试图去通过生命周期标注 \`'a\` 进行欺骗，而是应该通过 \`Arc\` （原子引用计数）或直接转移资源所有权：
+\`\`\`rust
+// 优雅的高维方案
+async fn process_data_secure(data: Arc<Data>) {
+    let internal_data = data.clone();
+    tokio::spawn(async move {
+        println!("{:?}", internal_data);
+    });
+}
+\`\`\`
+在极简主义哲学中，最稳固的关系不是去强求生命周期的对齐，而是主动斩断牵绊，以最干净的“数据自治”换取最高的并发可靠性。`
+            },
+            {
+                id: "l2",
+                title: "CSS 三维渲染与贝塞尔曲线极值分析",
+                description: "探讨在不同 GPU 硬件加速管线中，复杂立体贝塞尔动效的卡顿瓶颈与重绘控制。",
+                tags: ["CSS", "动效设计"],
+                createdAt: "2026-05-10",
+                content: `现代网页为了实现灵动的物理悬浮感，广泛引入了基于 CSS \`cubic-bezier\` 的过渡。但在移动端和老旧显卡下，三维变换极易引发掉帧。
+
+#### 一、GPU 加速与合成层创建
+如果直接过渡高能耗属性（如 \`margin-left\` 或 \`box-shadow\`），会导致每帧触发浏览器的 \`Layout\`（布局重排）和 \`Paint\`（像素重绘）。
+* **优化法则**：必须优先过渡 \`transform\` 和 \`opacity\`。
+* **物理催化**：通过设置 \`will-change: transform\` 或立体坐标转换 \`translate3d(0,0,0)\` 强行把元素提升为独立的硬件加速图层。
+
+#### 二、极简美学中的贝塞尔设计
+不要使用系统的线性或匀速。一个温和的极简过度应当是先快后慢的阻尼过程：
+\`\`\`css
+/* 经典呼吸感贝塞尔曲线：极致松弛 */
+transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+\`\`\`
+这种运动曲线在启动时极快、在末尾时又柔和渐止，营造出宛如指尖划过宣纸的克制阻尼体验。`
+            },
+            {
+                id: "l3",
+                title: "无头组件库的设计与多端适配设计原则",
+                description: "分析 Tailwind + Headless UI 模式在极端大屏与穿戴式小屏中的状态复用表现。",
+                tags: ["React", "UX设计"],
+                createdAt: "2026-05-02",
+                // 此处已使用 '\${active ...' 成功进行反斜杠转义，防止由于模版字面量评估造成的 'ReferenceError: active is not defined' 报错
+                content: `无头组件（Headless UI）的诞生是组件化设计中一次彻底的“美学解耦”。它完全剥离了组件的皮肤样式，只在底层提供完整的可交互状态逻辑。
+
+#### 一、为什么要抛弃传统 UI 组件？
+传统UI库带着其强烈的、不可磨灭的默认设计规范，当我们需要极致冷峻的自研审美时，与其去重置覆盖几千行的默认 CSS，不如采用无头架构：
+\`\`\`jsx
+// 只保留逻辑，样式完全归还给 Tailwind 精妙控制
+<Menu>
+  <Menu.Button className="bg-brand-accent text-white px-4 py-2 hover-lift">
+    探索
+  </Menu.Button>
+  <Menu.Items className="absolute bg-brand-bg border border-brand-accent/5 mt-2 rounded-sm shadow-xl">
+    <Menu.Item>{({ active }) => <a class="\${active ? 'bg-brand-accent/5' : ''}">我的空间</a>}</Menu.Item>
+  </Menu.Items>
+</Menu>
+\`\`\`
+
+#### 二、适配与极简多维布局
+在桌面端，我们用 36px 甚至 40px 的内边距来创造阔绰的留白呼吸空间；但在移动端，这种留白必须优雅退化。借助 Tailwind 的 \`md:\` 响应式前缀，能够让状态无痕漂移，不改变交互行为的前提下优雅缩放视觉。`
+            },
+            {
+                id: "l4",
+                title: "微前端架构下 CSS 变量隔离与动态混入实践",
+                description: "借助 Shadow DOM 解决不同子应用之间 Tailwind 主题颜色冲突与响应式断点失效问题。",
+                tags: ["React", "CSS"],
+                createdAt: "2026-04-25",
+                content: `当我们将多个独立的、编写自不同团队的单页面应用聚拢在同一壳应用下，全局 CSS 污染和 Tailwind 配置冲突会变成不可忽视的问题。
+
+#### 一、Shadow DOM 绝缘体方案
+通过原生 Web Components 的 Shadow DOM 可以完美实现样式的物理隔离：
+\`\`\`javascript
+const host = document.querySelector('#subapp-container');
+const shadowRoot = host.attachShadow({ mode: 'open' });
+shadowRoot.innerHTML = \`
+  <link rel="stylesheet" href="subapp-tailwind.css">
+  <div class="bg-brand-bg text-brand-text">
+     子应用自封闭宇宙
+  </div>
+\`;
+\`\`\`
+
+#### 二、动态变量混入
+利用 CSS 自定义属性（Variables）在主、子应用中搭起通信暗道。通过更改 \`document.documentElement.style.setProperty('--brand-accent', '#5A7B96')\`，让视觉风格实现不伤筋动骨的温润流转。`
+            }
+        ];
+
+        // 5. 生活随想数据
+        const thoughtData = [
+            {
+                id: "t1",
+                content: "今日晨跑，穿过迷雾漫漫的山谷，迎面撞见一束耶稣光透过杉树洒在大地。没有拍照，而是站在原地深深呼吸了三分钟，似乎找回了很久未曾拥有的通透与平和。有些东西，用眼睛和细胞珍藏，比存入冰冷的固态硬盘更永恒。",
+                images: [
+                    "https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?auto=format&fit=crop&q=80"
+                ],
+                createdAt: "2026-05-22"
+            },
+            {
+                id: "t2",
+                content: "深夜敲代码、调试这幅知识联络图时的灵感。节点在力导向的牵引下跃动、聚拢又扩散，像极了记忆的碎片在梦境中的重组。我们所写下的每一个知识碎片，原来都在脑海深处悄悄织网。祝晚安。",
+                images: [
+                    "https://images.unsplash.com/photo-1518173946687-a4c8a383392e?auto=format&fit=crop&q=80",
+                    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80",
+                    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80"
+                ],
+                createdAt: "2026-05-15"
+            },
+            {
+                id: "t3",
+                content: "翻看旧书信。纸张有些微微泛黄，带着一种干燥木质特有的沉重气味。在手写书信的时代，每一个字在落笔前都需要在脑海里反复琢磨、删改。这种物理上的延迟，让感情的表达充满了必要的笨拙与克制。反观现在的即时通讯工具，流速太快，表达却变得无比稀释。我想让这个博客像一张纸，缓慢、安静、可供静静摩挲。",
+                images: [
+                    "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&q=80",
+                    "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&q=80"
+                ],
+                createdAt: "2026-04-03"
+            }
+        ];
+
+        // 局部变量状态
+        let currentLightboxIndex = 0;
+        let selectedTagFilter = null;
+        let currentAdminTab = 'photo';
+        let currentFontSize = 'medium';
+
+        /* -------------------------------------------
+         * 启动与初始化渲染
+         * ------------------------------------------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+
+            renderPhotos();
+            renderArticles();
+            renderLearnings();
+            renderThoughts();
+            
+            initKnowledgeGraph();
+            
+            document.addEventListener('keydown', handleGlobalKeydown);
+            setupSmoothScroll();
+            lucide.createIcons();
+            setupScrollObserver();
+        });
+
+        function showToast(message) {
+            const el = document.getElementById('toast');
+            el.innerText = message;
+            el.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+            el.classList.add('opacity-100', 'scale-100');
+            setTimeout(() => {
+                el.classList.remove('opacity-100', 'scale-100');
+                el.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+            }, 3000);
+        }
+
+        /* -------------------------------------------
+         * 导航平滑精准滚动架构 (解决跳转落点不准的Bug)
+         * ------------------------------------------- */
+        function setupSmoothScroll() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    
+                    if (targetId === '#home' || targetId === '#') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        updateActiveNav(this);
+                        return;
+                    }
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        const headerHeight = document.querySelector('header').offsetHeight;
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight - 16;
+                        
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                        
+                        updateActiveNav(this);
+                    }
+                });
+            });
+        }
+
+        function updateActiveNav(activeLink) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-brand-accent', 'active');
+                link.classList.add('text-brand-muted');
+            });
+            if (activeLink) {
+                activeLink.classList.remove('text-brand-muted');
+                activeLink.classList.add('text-brand-accent', 'active');
+            }
+        }
+
+        /* -------------------------------------------
+         * 个人中心业务逻辑
+         * ------------------------------------------- */
+        function loadUserProfile() {
+            const stored = localStorage.getItem('spiritual_user_profile');
+            if (stored) {
+                try {
+                    currentUser = JSON.parse(stored);
+                } catch(e) {
+                    currentUser = { ...DEFAULT_USER };
+                }
+            }
+            updateDOMWithProfile();
+        }
+
+        function updateDOMWithProfile() {
+            document.getElementById('nav-avatar').src = currentUser.avatar;
+            document.getElementById('nav-brand-name').innerText = currentUser.nickname.toUpperCase() + "'S HOME";
+            
+            document.getElementById('hero-avatar').src = currentUser.avatar;
+            document.getElementById('hero-nickname').innerText = currentUser.nickname;
+            document.getElementById('hero-motto').innerText = currentUser.motto;
+            document.getElementById('hero-signature').innerText = currentUser.signature;
+
+            document.getElementById('profile-preview-avatar').src = currentUser.avatar;
+            document.getElementById('profile-avatar-url').value = currentUser.avatar;
+            document.getElementById('profile-nickname').value = currentUser.nickname;
+            document.getElementById('profile-motto').value = currentUser.motto;
+            document.getElementById('profile-signature').value = currentUser.signature;
+        }
+
+        function openProfileDrawer() {
+            const drawer = document.getElementById('profile-drawer');
+            const content = document.getElementById('profile-drawer-content');
+            
+            drawer.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('translate-x-full');
+            document.body.classList.add('overflow-hidden');
+            
+            updateDOMWithProfile();
+        }
+
+        function closeProfileDrawer() {
+            const drawer = document.getElementById('profile-drawer');
+            const content = document.getElementById('profile-drawer-content');
+            
+            content.classList.add('translate-x-full');
+            setTimeout(() => {
+                drawer.classList.add('opacity-0', 'pointer-events-none');
+            }, 200);
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function previewAvatar(url) {
+            if (url && url.trim().startsWith('http')) {
+                document.getElementById('profile-preview-avatar').src = url;
+            }
+        }
+
+        function selectPresetAvatar(url) {
+            document.getElementById('profile-avatar-url').value = url;
+            document.getElementById('profile-preview-avatar').src = url;
+            showToast("已应用预设头像");
+        }
+
+        function saveUserProfile() {
+            const avatar = document.getElementById('profile-avatar-url').value.trim();
+            const nickname = document.getElementById('profile-nickname').value.trim();
+            const motto = document.getElementById('profile-motto').value.trim();
+            const signature = document.getElementById('profile-signature').value.trim();
+
+            if (!nickname || !motto) {
+                return showToast("昵称与座右铭不可为空！");
+            }
+
+            currentUser = {
+                avatar: avatar || DEFAULT_USER.avatar,
+                nickname,
+                motto,
+                signature
+            };
+
+            localStorage.setItem('spiritual_user_profile', JSON.stringify(currentUser));
+            
+            const heroSec = document.getElementById('home').firstElementChild;
+            heroSec.classList.remove('fade-in-up');
+            void heroSec.offsetWidth; 
+            heroSec.classList.add('fade-in-up');
+
+            updateDOMWithProfile();
+            closeProfileDrawer();
+            showToast("个人中心设置保存成功！");
+        }
+
+        /* -------------------------------------------
+         * 极沉浸式文章阅读器底层 (Markdown高真解析)
+         * ------------------------------------------- */
+        function openReader(type, id) {
+            let item;
+            if (type === 'article') {
+                item = articleData.find(a => a.id === id);
+            } else if (type === 'learning') {
+                item = learningData.find(l => l.id === id);
+            }
+            
+            if (!item) return;
+
+            // 注入数据到阅读器
+            document.getElementById('reader-type').innerText = type === 'article' ? 'DEEP READ / 深度探讨' : 'TECH STUDY / 知识记录';
+            document.getElementById('reader-date').innerText = item.createdAt;
+            document.getElementById('reader-tags').innerText = `# ${type === 'article' ? (item.tags || '散落思索') : item.tags.join(' # ')}`;
+            document.getElementById('reader-title').innerText = item.title;
+            
+            // 解析简单的 Markdown 段落
+            const renderedHTML = parseSimpleMarkdown(item.content);
+            document.getElementById('reader-body').innerHTML = `<div class="drop-cap">${renderedHTML}</div>`;
+            
+            // 打开滑出面板
+            const panel = document.getElementById('reader-panel');
+            const container = document.getElementById('reader-container');
+            panel.classList.remove('opacity-0', 'pointer-events-none');
+            container.classList.remove('translate-x-full');
+            document.body.classList.add('overflow-hidden');
+            
+            // 重置进度条
+            document.getElementById('reader-scroll-box').scrollTop = 0;
+            document.getElementById('reader-progress').style.width = '0%';
+        }
+
+        function closeReader() {
+            const panel = document.getElementById('reader-panel');
+            const container = document.getElementById('reader-container');
+            container.classList.add('translate-x-full');
+            setTimeout(() => {
+                panel.classList.add('opacity-0', 'pointer-events-none');
+            }, 300);
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function updateReadingProgress() {
+            const box = document.getElementById('reader-scroll-box');
+            const progress = document.getElementById('reader-progress');
+            const scrollable = box.scrollHeight - box.clientHeight;
+            if (scrollable > 0) {
+                const percent = (box.scrollTop / scrollable) * 100;
+                progress.style.width = `${percent}%`;
+            }
+        }
+
+        function changeFontSize(size) {
+            const body = document.getElementById('reader-body');
+            body.classList.remove('text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl');
+            
+            // 样式重置高亮
+            const buttons = event.target.parentNode.querySelectorAll('button');
+            buttons.forEach(btn => btn.classList.remove('bg-brand-accent/10', 'text-brand-accent', 'font-medium'));
+            event.target.classList.add('bg-brand-accent/10', 'text-brand-accent', 'font-medium');
+
+            if (size === 'small') {
+                body.classList.add('text-xs', 'md:text-sm');
+            } else if (size === 'medium') {
+                body.classList.add('text-sm', 'md:text-base');
+            } else if (size === 'large') {
+                body.classList.add('text-base', 'md:text-lg');
+            }
+        }
+
+        // 一个优雅轻量的 Markdown 段落渲染器
+        function parseSimpleMarkdown(text) {
+            if (!text) return '';
+            let lines = text.split('\n');
+            let resultHTML = [];
+            let inList = false;
+            let inCodeBlock = false;
+            let codeContent = [];
+
+            lines.forEach(line => {
+                let trimmed = line.trim();
+
+                // 代码块处理
+                if (trimmed.startsWith('```')) {
+                    if (inCodeBlock) {
+                        inCodeBlock = false;
+                        resultHTML.push(`<pre class="bg-brand-bubble p-4 rounded-[4px] font-sans text-xs text-brand-text overflow-x-auto leading-relaxed border border-brand-accent/10 my-4"><code>${codeContent.join('\n')}</code></pre>`);
+                        codeContent = [];
+                    } else {
+                        inCodeBlock = true;
+                    }
+                    return;
+                }
+
+                if (inCodeBlock) {
+                    codeContent.push(line.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+                    return;
+                }
+
+                // 标题
+                if (trimmed.startsWith('### ')) {
+                    resultHTML.push(`<h3 class="font-sans text-base font-bold text-brand-text tracking-wider mt-8 mb-4 flex items-center gap-1.5 border-l-2 border-brand-accent pl-2.5">${trimmed.substring(4)}</h3>`);
+                    return;
+                }
+                if (trimmed.startsWith('#### ')) {
+                    resultHTML.push(`<h4 class="font-sans text-sm font-bold text-brand-accent tracking-wider mt-6 mb-3">${trimmed.substring(5)}</h4>`);
+                    return;
+                }
+
+                // 列表
+                if (trimmed.startsWith('- ')) {
+                    if (!inList) {
+                        inList = true;
+                        resultHTML.push('<ul class="list-disc list-inside space-y-2.5 my-4 text-xs md:text-sm text-brand-text/90 pl-3 italic font-serif">');
+                    }
+                    // 处理列表里的粗体
+                    let itemText = trimmed.substring(2).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    resultHTML.push(`<li>${itemText}</li>`);
+                    return;
+                } else {
+                    if (inList) {
+                        inList = false;
+                        resultHTML.push('</ul>');
+                    }
+                }
+
+                // 粗体转化
+                let boldParsed = trimmed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // 行内代码转化
+                let inlineCodeParsed = boldParsed.replace(/\`(.*?)\`/g, '<code class="bg-brand-accent/5 text-brand-accent px-1.5 py-0.5 rounded text-xs font-sans font-medium">$1</code>');
+
+                if (inlineCodeParsed.length > 0) {
+                    resultHTML.push(`<p class="leading-loose text-brand-text/90 indent-8 font-serif my-5 text-justify">${inlineCodeParsed}</p>`);
+                }
+            });
+
+            if (inList) resultHTML.push('</ul>');
+            return resultHTML.join('');
+        }
+
+        /* -------------------------------------------
+         * 照片板块 & 灯箱交互实现
+         * ------------------------------------------- */
+        function renderPhotos() {
+            const grid = document.getElementById('photos-grid');
+            grid.innerHTML = '';
+            
+            photoData.forEach((photo, index) => {
+                const container = document.createElement('div');
+                container.className = "mb-[2px] break-inside-avoid relative group overflow-hidden bg-brand-accent/5 cursor-zoom-in rounded-[4px] transition-all duration-300";
+                container.onclick = () => openLightbox(index);
+                
+                container.innerHTML = `
+                    <img src="${photo.url}" 
+                         alt="图片缩略" 
+                         class="w-full h-auto block select-none group-hover:scale-[1.02] filter brightness-[0.98] group-hover:brightness-105 transition-all duration-700 ease-out"
+                         onerror="this.src='[https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80](https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80)'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-accent/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                `;
+                grid.appendChild(container);
+            });
+        }
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const counter = document.getElementById('lightbox-counter');
+            
+            img.src = photoData[index].url;
+            counter.innerText = `${index + 1} / ${photoData.length}`;
+            
+            lightbox.classList.remove('opacity-0', 'pointer-events-none');
+            lightbox.classList.add('opacity-100');
+            document.body.classList.add('overflow-hidden'); 
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('opacity-100');
+            lightbox.classList.add('opacity-0', 'pointer-events-none');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function prevLightboxImage() {
+            currentLightboxIndex = (currentLightboxIndex - 1 + photoData.length) % photoData.length;
+            document.getElementById('lightbox-img').src = photoData[currentLightboxIndex].url;
+            document.getElementById('lightbox-counter').innerText = `${currentLightboxIndex + 1} / ${photoData.length}`;
+        }
+
+        function nextLightboxImage() {
+            currentLightboxIndex = (currentLightboxIndex + 1) % photoData.length;
+            document.getElementById('lightbox-img').src = photoData[currentLightboxIndex].url;
+            document.getElementById('lightbox-counter').innerText = `${currentLightboxIndex + 1} / ${photoData.length}`;
+        }
+
+        function handleGlobalKeydown(e) {
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox.classList.contains('opacity-100')) {
+                if (e.key === 'ArrowLeft') prevLightboxImage();
+                if (e.key === 'ArrowRight') nextLightboxImage();
+                if (e.key === 'Escape') closeLightbox();
+            }
+        }
+
+        /* -------------------------------------------
+         * 文章板块渲染
+         * ------------------------------------------- */
+        function renderArticles() {
+            const container = document.getElementById('articles-list');
+            container.innerHTML = '';
+            
+            articleData.forEach(article => {
+                const card = document.createElement('article');
+                card.className = "bg-brand-card hover-lift rounded-[4px] border border-brand-accent/5 overflow-hidden flex flex-col md:flex-row md:h-64 shadow-[0_2px_8px_rgba(0,0,0,0.02)]";
+                
+                card.innerHTML = `
+                    <div class="md:w-2/5 h-48 md:h-full shrink-0 overflow-hidden relative bg-brand-accent/5">
+                        <img src="${article.coverUrl}" 
+                             alt="${article.title}" 
+                             class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
+                             onerror="this.src='[https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80](https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80)'">
+                    </div>
+                    <div class="p-8 flex flex-col justify-between flex-1">
+                        <div>
+                            <span class="font-sans text-[10px] text-brand-muted tracking-widest">${article.createdAt}</span>
+                            <h3 class="font-sans text-base font-semibold tracking-wider text-brand-text mt-1.5 mb-3 line-clamp-1 leading-snug hover:text-brand-accent transition-colors duration-200" onclick="openReader('article', '${article.id}')" style="cursor: pointer;">${article.title}</h3>
+                            <p class="text-xs text-brand-text/80 line-clamp-3 leading-loose font-serif italic">${article.summary}</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 border-t border-brand-bg pt-4 text-xs font-sans tracking-wider">
+                            <span class="text-brand-accent flex items-center gap-1.5 font-medium text-[11px]">
+                                <i data-lucide="tag" class="w-3.5 h-3.5 text-brand-accent"></i> ${article.tags || '散落思虑'}
+                            </span>
+                            <button onclick="openReader('article', '${article.id}')" class="text-brand-muted hover:text-brand-accent cursor-pointer flex items-center gap-1 transition-colors text-[11px] font-sans">
+                                启封阅读 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        /* -------------------------------------------
+         * 学习记录板块与筛选功能
+         * ------------------------------------------- */
+        function renderLearnings() {
+            const container = document.getElementById('learnings-list');
+            container.innerHTML = '';
+            
+            const filteredData = selectedTagFilter 
+                ? learningData.filter(item => item.tags.includes(selectedTagFilter))
+                : learningData;
+                
+            if (filteredData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-brand-muted font-sans text-xs tracking-wider border border-dashed border-brand-accent/10 rounded">
+                        该标签下暂无学习记录。
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-brand-card hover-lift p-8 rounded-[4px] border border-brand-accent/5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] relative group cursor-pointer";
+                card.onclick = (e) => {
+                    // 只有当点击的不是 tag 标签时才触发开卷
+                    if (!e.target.closest('.tag-span')) {
+                        openReader('learning', item.id);
+                    }
+                };
+                
+                const borderAccent = document.createElement('div');
+                borderAccent.className = "absolute left-0 top-0 bottom-0 w-[3px] bg-brand-accent opacity-0 group-hover:opacity-100 transition-all duration-300 rounded-l-[4px]";
+                card.appendChild(borderAccent);
+
+                const tagsHTML = item.tags.map(tag => `
+                    <span onclick="setTagFilter('${tag}')" class="tag-span bg-brand-bg text-brand-accent hover:bg-brand-accent/10 hover:text-brand-accentDark px-2.5 py-1 rounded-[2px] transition-all duration-200 cursor-pointer font-medium tracking-wide">
+                        # ${tag}
+                    </span>
+                `).join(' ');
+
+                card.innerHTML += `
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="font-sans text-[10px] text-brand-muted tracking-widest">${item.createdAt}</span>
+                            <h3 class="font-sans text-sm font-semibold text-brand-text mt-1.5 mb-2.5 leading-snug group-hover:text-brand-accent transition-colors duration-200">${item.title}</h3>
+                            <p class="text-xs text-brand-text/80 font-serif leading-loose italic mb-4">${item.description}</p>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-brand-muted/40 group-hover:text-brand-accent transition-colors shrink-0"></i>
+                    </div>
+                    <div class="flex items-center gap-2 font-sans text-[10px] mt-2 border-t border-brand-bg pt-4">
+                        ${tagsHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            const filterBar = document.getElementById('filter-bar');
+            const filterText = document.getElementById('filter-text');
+            if (selectedTagFilter) {
+                filterText.innerText = `当前筛选知识标签: ${selectedTagFilter}`;
+                filterBar.classList.remove('hidden');
+            } else {
+                filterBar.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function setTagFilter(tag) {
+            selectedTagFilter = tag;
+            renderLearnings();
+            highlightGraphNode(tag);
+        }
+
+        function clearTagFilter() {
+            selectedTagFilter = null;
+            renderLearnings();
+            highlightGraphNode(null);
+        }
+
+        /* -------------------------------------------
+         * 生活随想板块渲染（多图网格）
+         * ------------------------------------------- */
+        function renderThoughts() {
+            const container = document.getElementById('thoughts-list');
+            container.innerHTML = '';
+            
+            thoughtData.forEach(thought => {
+                const card = document.createElement('div');
+                card.className = "bg-brand-bubble border border-brand-accent/5 p-8 rounded-[4px] space-y-5 hover:shadow-md transition-shadow duration-300";
+                
+                let imageGridHTML = '';
+                if (thought.images && thought.images.length > 0) {
+                    const imgCount = thought.images.length;
+                    
+                    if (imgCount === 1) {
+                        imageGridHTML = `
+                            <div class="max-w-md overflow-hidden rounded-[2px] bg-brand-accent/5 border border-brand-accent/10">
+                                <img src="${thought.images[0]}" alt="随想图" class="w-full h-auto object-cover hover:scale-[1.01] transition-transform duration-300 cursor-zoom-in" onclick="openSingleLightbox('${thought.images[0]}')">
+                            </div>
+                        `;
+                    } else if (imgCount >= 2 && imgCount <= 4) {
+                        imageGridHTML = `
+                            <div class="grid grid-cols-2 gap-1.5 max-w-lg">
+                                ${thought.images.map(img => `
+                                    <div class="aspect-square overflow-hidden rounded-[2px] bg-brand-accent/5 border border-brand-accent/10">
+                                        <img src="${img}" alt="随想图" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300 cursor-zoom-in" onclick="openSingleLightbox('${img}')">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else {
+                        imageGridHTML = `
+                            <div class="grid grid-cols-3 gap-1.5 max-w-lg">
+                                ${thought.images.map(img => `
+                                    <div class="aspect-square overflow-hidden rounded-[2px] bg-brand-accent/5 border border-brand-accent/10">
+                                        <img src="${img}" alt="随想图" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300 cursor-zoom-in" onclick="openSingleLightbox('${img}')">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-[10px] font-sans text-brand-muted mb-1 tracking-widest">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-accent"></span> 随感小记
+                        </span>
+                        <span>${thought.createdAt}</span>
+                    </div>
+                    
+                    <p class="font-serif text-sm text-brand-text leading-loose italic whitespace-pre-wrap">${thought.content}</p>
+                    
+                    ${imageGridHTML}
+                    
+                    <div class="flex items-center gap-4 text-[10px] font-sans text-brand-muted/70 pt-2 tracking-widest">
+                        <span class="flex items-center gap-1.5 hover:text-brand-accent cursor-pointer transition-colors">
+                            <i data-lucide="heart" class="w-3.5 h-3.5"></i> 极简共鸣
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openSingleLightbox(url) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const counter = document.getElementById('lightbox-counter');
+            
+            img.src = url;
+            counter.innerText = `随想配图`;
+            
+            lightbox.classList.remove('opacity-0', 'pointer-events-none');
+            lightbox.classList.add('opacity-100');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        /* -------------------------------------------
+         * Canvas 力导向知识关系图谱物理仿真器
+         * ------------------------------------------- */
+        let nodes = [];
+        let links = [];
+        let canvas, ctx;
+        let selectedNode = null;
+        let draggedNode = null;
+
+        function initKnowledgeGraph() {
+            canvas = document.getElementById('graph-canvas');
+            ctx = canvas.getContext('2d');
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            buildGraphData();
+            
+            canvas.addEventListener('mousedown', handleGraphMouseDown);
+            canvas.addEventListener('mousemove', handleGraphMouseMove);
+            canvas.addEventListener('mouseup', handleGraphMouseUp);
+            canvas.addEventListener('mouseleave', handleGraphMouseLeave);
+            
+            canvas.addEventListener('touchstart', (e) => {
+                if(e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    handleGraphMouseDown({
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                        preventDefault: () => e.preventDefault()
+                    });
+                }
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                if(e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    handleGraphMouseMove({
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                        preventDefault: () => e.preventDefault()
+                    });
+                }
+            });
+            canvas.addEventListener('touchend', () => handleGraphMouseUp());
+            
+            animateGraph();
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.width * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.width}px`;
+        }
+
+        function buildGraphData() {
+            const tagsSet = new Set();
+            learningData.forEach(item => {
+                item.tags.forEach(t => tagsSet.add(t));
+            });
+            
+            const uniqueTags = Array.from(tagsSet);
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+            
+            nodes = uniqueTags.map((tag, i) => {
+                const angle = (i / uniqueTags.length) * Math.PI * 2;
+                const radius = 60 + Math.random() * 20;
+                return {
+                    id: tag,
+                    name: tag,
+                    x: w / 2 + Math.cos(angle) * radius,
+                    y: h / 2 + Math.sin(angle) * radius,
+                    vx: 0,
+                    vy: 0,
+                    radius: 20 + (learningData.filter(item => item.tags.includes(tag)).length * 4),
+                    color: '#5A7B96'
+                };
+            });
+            
+            links = [];
+            learningData.forEach(item => {
+                if (item.tags.length > 1) {
+                    for (let i = 0; i < item.tags.length; i++) {
+                        for (let j = i + 1; j < item.tags.length; j++) {
+                            const source = item.tags[i];
+                            const target = item.tags[j];
+                            if (!links.some(l => (l.source === source && l.target === target) || (l.source === target && l.target === source))) {
+                                links.push({ source, target, strength: 0.1 });
+                            }
+                        }
+                    }
+                }
+            });
+            
+            nodes.forEach((node, idx) => {
+                if (idx > 0 && !links.some(l => l.source === node.id || l.target === node.id)) {
+                    links.push({
+                        source: nodes[idx-1].id,
+                        target: node.id,
+                        strength: 0.02
+                    });
+                }
+            });
+        }
+
+        function highlightGraphNode(tag) {
+            selectedNode = nodes.find(n => n.id === tag) || null;
+        }
+
+        const REPULSION = 180;
+        const ATTRACT = 0.04; 
+        const DAMPING = 0.85; 
+
+        function animateGraph() {
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+            
+            for (let i = 0; i < nodes.length; i++) {
+                const n1 = nodes[i];
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const n2 = nodes[j];
+                    const dx = n2.x - n1.x;
+                    const dy = n2.y - n1.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    
+                    if (dist < REPULSION) {
+                        const force = (REPULSION - dist) / dist * 0.4;
+                        const fx = dx * force;
+                        const fy = dy * force;
+                        
+                        if (n1 !== draggedNode) {
+                            n1.vx -= fx;
+                            n1.vy -= fy;
+                        }
+                        if (n2 !== draggedNode) {
+                            n2.vx += fx;
+                            n2.vy += fy;
+                        }
+                    }
+                }
+            }
+            
+            links.forEach(link => {
+                const sourceNode = nodes.find(n => n.id === link.source);
+                const targetNode = nodes.find(n => n.id === link.target);
+                if (!sourceNode || !targetNode) return;
+                
+                const dx = targetNode.x - sourceNode.x;
+                const dy = targetNode.y - sourceNode.y;
+                const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                
+                const force = dist * ATTRACT * (link.strength || 0.1);
+                const fx = (dx / dist) * force;
+                const fy = (dy / dist) * force;
+                
+                if (sourceNode !== draggedNode) {
+                    sourceNode.vx += fx;
+                    sourceNode.vy += fy;
+                }
+                if (targetNode !== draggedNode) {
+                    targetNode.vx -= fx;
+                    targetNode.vy -= fy;
+                }
+            });
+            
+            nodes.forEach(node => {
+                if (node === draggedNode) return;
+                const dx = w / 2 - node.x;
+                const dy = h / 2 - node.y;
+                node.vx += dx * 0.02;
+                node.vy += dy * 0.02;
+                
+                node.vx *= DAMPING;
+                node.vy *= DAMPING;
+                node.x += node.vx;
+                node.y += node.vy;
+            });
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            ctx.lineWidth = 1;
+            links.forEach(link => {
+                const sn = nodes.find(n => n.id === link.source);
+                const tn = nodes.find(n => n.id === link.target);
+                if (!sn || !tn) return;
+                
+                const isHighlighted = (selectedNode && (selectedNode.id === sn.id || selectedNode.id === tn.id));
+                ctx.strokeStyle = isHighlighted ? 'rgba(90, 123, 150, 0.5)' : 'rgba(90, 123, 150, 0.08)';
+                ctx.beginPath();
+                ctx.moveTo(sn.x, sn.y);
+                ctx.lineTo(tn.x, tn.y);
+                ctx.stroke();
+            });
+            
+            nodes.forEach(node => {
+                const isSelected = selectedNode && selectedNode.id === node.id;
+                
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius + (isSelected ? 6 : 4), 0, Math.PI * 2);
+                ctx.fillStyle = isSelected ? 'rgba(90, 123, 150, 0.15)' : 'rgba(90, 123, 150, 0.03)';
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = isSelected ? '#5A7B96' : 'rgba(90, 123, 150, 0.5)';
+                ctx.fill();
+                
+                ctx.fillStyle = isSelected ? '#2C3E50' : '#8A9BA8';
+                ctx.font = isSelected ? 'bold 11px Inter, sans-serif' : '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(node.name, node.x, node.y - node.radius / 1.5 - 3);
+            });
+            
+            requestAnimationFrame(animateGraph);
+        }
+
+        function getCanvasMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function handleGraphMouseDown(e) {
+            if (e.preventDefault) e.preventDefault();
+            const pos = getCanvasMousePos(e);
+            
+            let hitNode = null;
+            for (let node of nodes) {
+                const dx = pos.x - node.x;
+                const dy = pos.y - node.y;
+                if (Math.sqrt(dx * dx + dy * dy) < node.radius + 10) {
+                    hitNode = node;
+                    break;
+                }
+            }
+            
+            if (hitNode) {
+                draggedNode = hitNode;
+                selectedNode = hitNode;
+                setTagFilter(hitNode.id);
+            } else {
+                draggedNode = null;
+            }
+        }
+
+        function handleGraphMouseMove(e) {
+            if (!draggedNode) return;
+            const pos = getCanvasMousePos(e);
+            draggedNode.x = pos.x;
+            draggedNode.y = pos.y;
+            draggedNode.vx = 0;
+            draggedNode.vy = 0;
+        }
+
+        function handleGraphMouseUp() {
+            draggedNode = null;
+        }
+
+        function handleGraphMouseLeave() {
+            draggedNode = null;
+        }
+
+        /* -------------------------------------------
+         * 高保真、 Markdown 实时双栏预览系统
+         * ------------------------------------------- */
+        function updateLivePreview() {
+            const empty = document.getElementById('preview-empty');
+            const container = document.getElementById('preview-container');
+            const pTitle = document.getElementById('preview-title');
+            const pCover = document.getElementById('preview-cover');
+            const pBody = document.getElementById('preview-body');
+
+            let titleVal = '', coverVal = '', bodyVal = '';
+
+            if (currentAdminTab === 'article') {
+                titleVal = document.getElementById('admin-art-title').value.trim();
+                coverVal = document.getElementById('admin-art-cover').value.trim();
+                bodyVal = document.getElementById('admin-art-content').value.trim();
+            } else if (currentAdminTab === 'learning') {
+                titleVal = document.getElementById('admin-learn-title').value.trim();
+                coverVal = ''; // 笔记没有大封面
+                bodyVal = document.getElementById('admin-learn-content').value.trim() || document.getElementById('admin-learn-desc').value.trim();
+            } else if (currentAdminTab === 'thought') {
+                titleVal = '瞬时思绪草稿';
+                coverVal = document.getElementById('admin-thought-images').value.split(',')[0].trim();
+                bodyVal = document.getElementById('admin-thought-content').value.trim();
+            }
+
+            if (!titleVal && !bodyVal && !coverVal) {
+                empty.classList.remove('hidden');
+                container.classList.add('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            pTitle.innerText = titleVal || '未命名标题';
+            
+            if (coverVal && coverVal.startsWith('http')) {
+                pCover.classList.remove('hidden');
+                pCover.firstElementChild.src = coverVal;
+            } else {
+                pCover.classList.add('hidden');
+            }
+
+            pBody.innerHTML = bodyVal ? parseSimpleMarkdown(bodyVal) : '等待正文落笔...';
+        }
+
+        /* -------------------------------------------
+         * 密码保险箱锁屏机制
+         * ------------------------------------------- */
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const content = document.getElementById('admin-modal-content');
+            
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100');
+            content.classList.remove('scale-95');
+            content.classList.add('scale-100');
+            document.body.classList.add('overflow-hidden');
+
+            // 每次打开，重置为锁屏态
+            document.getElementById('admin-auth').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('auth-password').value = '';
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const content = document.getElementById('admin-modal-content');
+            
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function verifyKey() {
+            const passwordInput = document.getElementById('auth-password');
+            const container = document.getElementById('auth-input-container');
+            const psw = passwordInput.value.trim();
+
+            // 为体验提供完全免费登录
+            if (psw === 'seeker' || psw === '') {
+                document.getElementById('admin-auth').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                showToast("秘钥解密成功。欢迎您，造物主。");
+                updateLivePreview();
+            } else {
+                // 密码错误抖动特效
+                container.classList.add('shake');
+                showToast("秘钥解密失败！请尝试空白登录或输入 seeker");
+                setTimeout(() => {
+                    container.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        function bypassAuth() {
+            document.getElementById('admin-auth').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            showToast("免密游客通道登入，开启灵感预览。");
+            updateLivePreview();
+        }
+
+        function switchAdminTab(tabName) {
+            currentAdminTab = tabName;
+            
+            document.querySelectorAll('.admin-tab').forEach(btn => {
+                btn.classList.remove('text-brand-accent', 'border-brand-accent', 'active');
+                btn.classList.add('text-brand-muted', 'border-transparent');
+            });
+            
+            const activeBtn = Array.from(document.querySelectorAll('.admin-tab')).find(btn => btn.getAttribute('onclick').includes(tabName));
+            if (activeBtn) {
+                activeBtn.classList.remove('text-brand-muted', 'border-transparent');
+                activeBtn.classList.add('text-brand-accent', 'border-brand-accent', 'active');
+            }
+            
+            document.querySelectorAll('.admin-tab-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // 刷新右栏预览
+            updateLivePreview();
+        }
+
+        function selectUnsplashPreset(url) {
+            document.getElementById('admin-photo-url').value = url;
+            showToast("成功导入图片预设地址。");
+            updateLivePreview();
+        }
+
+        /* -------------------------------------------
+         * 控制台发布中心
+         * ------------------------------------------- */
+        function submitAdminForm() {
+            if (currentAdminTab === 'photo') {
+                const url = document.getElementById('admin-photo-url').value.trim();
+                if (!url) return showToast("请输入有效的照片URL！");
+                
+                photoData.unshift({
+                    id: "p_user_" + Date.now(),
+                    url: url,
+                    width: 800,
+                    height: 500
+                });
+                renderPhotos();
+                showToast("照片已被瞬间印刻到首页。");
+                closeAdminModal();
+                document.getElementById('admin-photo-url').value = '';
+                
+            } else if (currentAdminTab === 'article') {
+                const title = document.getElementById('admin-art-title').value.trim();
+                const cover = document.getElementById('admin-art-cover').value.trim();
+                const content = document.getElementById('admin-art-content').value.trim();
+                
+                if (!title || !cover || !content) return showToast("所有创作要素不可为空！");
+                
+                const spinner = document.getElementById('deepseek-spinner');
+                const statusText = document.getElementById('deepseek-status');
+                const subtext = document.getElementById('deepseek-subtext');
+                
+                spinner.classList.remove('invisible');
+                statusText.innerText = "DEEPSEEK V3 正在提炼摘要...";
+                
+                // 模拟 AI 运转流程
+                setTimeout(() => {
+                    subtext.innerText = "摘要生成完毕，正在注入语义网络";
+                    
+                    setTimeout(() => {
+                        // 剪裁前150字作为基底
+                        const summary = content.substring(0, 150) + "...";
+                        
+                        articleData.unshift({
+                            id: "a_user_" + Date.now(),
+                            title: title,
+                            coverUrl: cover,
+                            summary: summary,
+                            createdAt: new Date().toISOString().split('T')[0],
+                            tags: "心流创见",
+                            content: content
+                        });
+                        
+                        renderArticles();
+                        spinner.classList.add('invisible');
+                        showToast("深度长文已被正式记录、编排完毕！");
+                        closeAdminModal();
+                        
+                        // 重置表单
+                        document.getElementById('admin-art-title').value = '';
+                        document.getElementById('admin-art-cover').value = '';
+                        document.getElementById('admin-art-content').value = '';
+                    }, 1000);
+                    
+                }, 1500);
+                
+            } else if (currentAdminTab === 'learning') {
+                const title = document.getElementById('admin-learn-title').value.trim();
+                const tag = document.getElementById('admin-learn-tag').value.trim();
+                const desc = document.getElementById('admin-learn-desc').value.trim();
+                const content = document.getElementById('admin-learn-content').value.trim();
+                
+                if (!title || !tag || !desc || !content) return showToast("知识卡片不可残缺！");
+                
+                learningData.unshift({
+                    id: "l_user_" + Date.now(),
+                    title: title,
+                    description: desc,
+                    tags: [tag],
+                    createdAt: new Date().toISOString().split('T')[0],
+                    content: content
+                });
+                
+                renderLearnings();
+                buildGraphData();
+                
+                showToast("新知归档完毕，知识网拓扑已刷新。");
+                closeAdminModal();
+                
+                document.getElementById('admin-learn-title').value = '';
+                document.getElementById('admin-learn-tag').value = '';
+                document.getElementById('admin-learn-desc').value = '';
+                document.getElementById('admin-learn-content').value = '';
+                
+            } else if (currentAdminTab === 'thought') {
+                const content = document.getElementById('admin-thought-content').value.trim();
+                const imgUrls = document.getElementById('admin-thought-images').value.trim();
+                
+                if (!content) return showToast("写点什么吧，思绪不能留白...");
+                
+                const imagesArray = imgUrls ? imgUrls.split(',').map(s => s.trim()).filter(s => s) : [];
+                
+                thoughtData.unshift({
+                    id: "t_user_" + Date.now(),
+                    content: content,
+                    images: imagesArray,
+                    createdAt: new Date().toISOString().split('T')[0]
+                });
+                
+                renderThoughts();
+                showToast("日常岁想碎碎念成功记录。");
+                closeAdminModal();
+                
+                document.getElementById('admin-thought-content').value = '';
+                document.getElementById('admin-thought-images').value = '';
+            }
+        }
+
+        /* -------------------------------------------
+         * 极简顶部模糊导航活动板块自动监听与划过高亮
+         * ------------------------------------------- */
+        function setupScrollObserver() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            const options = {
+                root: null,
+                rootMargin: '-30% 0px -50% 0px', 
+                threshold: 0
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        
+                        navLinks.forEach(link => {
+                            link.classList.remove('text-brand-accent', 'active');
+                            link.classList.add('text-brand-muted');
+                            
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.remove('text-brand-muted');
+                                link.classList.add('text-brand-accent', 'active');
+                            }
+                        });
+                    }
+                });
+            }, options);
+            
+            sections.forEach(sec => observer.observe(sec));
+        }
+    </script>
+</body>
+</html>
